@@ -13,6 +13,8 @@ services:
       # Gere uma forte antes do primeiro up:  openssl rand -hex 24
       # Sem ela, o /mcp responde 503 (falha fechada) — a REST continua funcionando.
       MCP_API_KEY: "${MCP_API_KEY:-}"
+      # Token do desafio de posse do host (portal do Muse Connector), só durante a submissão
+      MUSE_CHALLENGE_TOKEN: "${MUSE_CHALLENGE_TOKEN:-}"
       CASA_DATA_DIR: /app/data
       PORT: "8080"
       # Heap da JVM: 512 MB deixa folga para o sistema operacional nos 2 GB da VM

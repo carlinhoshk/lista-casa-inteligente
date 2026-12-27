@@ -80,8 +80,10 @@ despensa, sugestões de reposição, negociação entre agentes etc.
    TLS (Nginx/Caddy + domínio) ou um túnel temporário (ex.: Cloudflare Tunnel)
    apontando para a porta 8080. `http://IP:8080/mcp` **não** registra.
 2. No portal: tipo **Existing MCP**, URL `https://<seu-dominio>/mcp`,
-   autenticação **API key** com o valor de `MCP_API_KEY`, e sirva o arquivo
-   de verificação `/.well-known/muse-challenge/<token>` na raiz do host.
+   autenticação **API key** com o valor de `MCP_API_KEY`. Quando o portal
+   emitir o token do desafio (64 hex), reinicie com
+   `MUSE_CHALLENGE_TOKEN=<token> docker compose up -d` — o app serve
+   `GET /.well-known/muse-challenge/<token>` em texto puro (Sprint 6).
 3. A submissão pede ainda **verificação da empresa** (KYB/Persona), política
    de privacidade consistente e conta de teste — sem empresa aberta, o
    cadastro fica em rascunho/indeferido; o teste prático das tools, porém,

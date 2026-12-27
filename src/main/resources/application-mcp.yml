@@ -5,6 +5,8 @@
 app:
   mcp:
     api-key: ${MCP_API_KEY:}
+    # Token emitido pelo portal ao submeter o connector (some ao concluir a verificação).
+    challenge-token: ${MUSE_CHALLENGE_TOKEN:}
 
 spring:
   ai:
