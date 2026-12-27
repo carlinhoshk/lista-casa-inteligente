@@ -13,6 +13,9 @@ services:
       # Gere uma forte antes do primeiro up:  openssl rand -hex 24
       # Sem ela, o /mcp responde 503 (falha fechada) — a REST continua funcionando.
       MCP_API_KEY: "${MCP_API_KEY:-}"
+      # Chave do Balcão REST (header X-API-Key dos custom connectors da família).
+      # Sem ela, em prod o /api/** responde 503 — gere com: openssl rand -hex 24
+      CASA_API_KEY: "${CASA_API_KEY:-}"
       # Token do desafio de posse do host (portal do Muse Connector), só durante a submissão
       MUSE_CHALLENGE_TOKEN: "${MUSE_CHALLENGE_TOKEN:-}"
       CASA_DATA_DIR: /app/data

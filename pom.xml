@@ -28,6 +28,8 @@
         <java.version>21</java.version>
         <!-- BOM do Spring AI: centraliza as versões das bibliotecas de IA. -->
         <spring-ai.version>1.1.8</spring-ai.version>
+        <!-- Springdoc: publica o OpenAPI (/v3/api-docs e /swagger-ui) do Balcão REST. -->
+        <springdoc.version>2.8.17</springdoc.version>
     </properties>
 
     <dependencyManagement>
@@ -59,6 +61,17 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!--
+          Vitrine do Balcão: gera o OpenAPI em /v3/api-docs (e Swagger UI) a partir dos
+          controllers REST. É por essa especificação que cada Muse da família cria o
+          seu custom connector privado, sem passar pelo portal oficial.
+        -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>${springdoc.version}</version>
         </dependency>
 
         <!--

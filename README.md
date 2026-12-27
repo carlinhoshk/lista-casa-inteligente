@@ -65,7 +65,22 @@ curl http://localhost:8080/api/saude
 | GET | `/api/casas/{id}/despensa/sugestoes` | O que está acabando e não está na lista |
 | POST | `/api/casas/{id}/agentes/propor` | Negociação simulada entre agentes dos moradores |
 | POST | `/api/casas/{id}/assistente/perguntar` | Chat com o assistente (regras ou IA) |
-| POST | `/mcp` | Servidor MCP (13 tools) p/ testar como connector no Muse — perfil `mcp` + `MCP_API_KEY` |
+| GET | `/v3/api-docs` | OpenAPI do Balcão (público) — é isto que os custom connectors consomem |
+| POST | `/mcp` | Sino do Portal (MCP, 13 tools) p/ portal oficial e clientes MCP — perfil `mcp` + `MCP_API_KEY` |
+
+## Balcão da Casa (REST) × Sino do Portal (MCP)
+
+Dois nomes de estudo para não confundir os canais — **o backend é um só**:
+
+| | 🛒 **Balcão da Casa (REST)** | 🔔 **Sino do Portal (MCP)** |
+|---|---|---|
+| Onde mora | `controller/` (atendentes) + `balcao/` (cadeado + vitrine OpenAPI) | `mcp/` (`CasaMcpFerramentas`, cadeado próprio, desafio do host) |
+| Transporte | HTTP/JSON em `/api/**` + `/v3/api-docs` | Streamable HTTP em `/mcp` |
+| Quem chama | **Muse de cada morador**, via *custom connector* privado criado no app dele | Portal oficial de connectors e clientes MCP locais (Muse Code, Inspector) |
+| Chave | `CASA_API_KEY` (header `X-API-Key`) — em prod sem ela, `/api/**` = 503 | `MCP_API_KEY` (Bearer ou `X-API-Key`) — sem ela, `/mcp` = 503 |
+| Precisa de aprovação da Meta? | Não (connector privado da conta) | Sim, para listar no diretório (meses de fila) |
+
+Regra de bolso: **família usando hoje → Balcão; publicação oficial → Sino.**
 
 ## Rota para o Muse Network
 

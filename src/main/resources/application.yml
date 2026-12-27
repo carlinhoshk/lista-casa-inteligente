@@ -1,5 +1,11 @@
 # Configuração padrão (perfil "default") — pensada para desenvolvimento local e para a VM Oracle de 2 GB.
 # Em produção na VM, o perfil "prod" (application-prod.yml) sobrescreve apenas o essencial.
+# Configurações próprias do Balcão (REST). A chave é lida do ambiente e NUNCA versionada:
+# em produção (perfil prod) ela é obrigatória — sem ela, /api/** responde 503 (falha fechada).
+app:
+  rest:
+    api-key: ${CASA_API_KEY:}
+
 spring:
   application:
     name: lista-casa-inteligente
