@@ -1,0 +1,20 @@
+[Unit]
+Description=Lista de Compras Inteligente da Casa (estudo)
+After=network.target
+
+[Service]
+# Alternativa ao Docker: roda o jar direto, como serviço do sistema.
+# Ajuste User e caminhos para a sua VM (usuário ubuntu da Oracle por padrão).
+User=ubuntu
+WorkingDirectory=/opt/lista-casa
+Environment=SPRING_PROFILES_ACTIVE=prod
+Environment=CASA_DATA_DIR=/opt/lista-casa/data
+Environment=JAVA_OPTS=-XX:+UseSerialGC -Xmx512m
+ExecStart=/bin/sh -c "exec java $JAVA_OPTS -jar /opt/lista-casa/app.jar"
+Restart=on-failure
+RestartSec=5
+# Teto de memória do serviço: protege os 2 GB da VM de um vazamento na aplicação
+MemoryMax=768M
+
+[Install]
+WantedBy=multi-user.target

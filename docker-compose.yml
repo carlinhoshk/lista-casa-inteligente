@@ -1,0 +1,33 @@
+# Uso na VM Oracle:  docker compose up -d --build
+# Porta publicada na 8080 da VM (libere 8080 na Security List/regras de receita da VCN).
+services:
+  app:
+    build: .
+    container_name: lista-casa-inteligente
+    restart: unless-stopped
+    environment:
+      # Perfil de produção: desliga o console H2 e usa /app/data (volume abaixo)
+      SPRING_PROFILES_ACTIVE: prod
+      CASA_DATA_DIR: /app/data
+      PORT: "8080"
+      # Heap da JVM: 512 MB deixa folga para o sistema operacional nos 2 GB da VM
+      JAVA_OPTS: "-XX:+UseSerialGC -Xmx512m -Djava.security.egd=file:/dev/./urandom"
+      # Opcionais (perfil ai): descomente e preencha para ligar o Spring AI
+      # SPRING_PROFILES_ACTIVE: "prod,ai"
+      # AI_API_KEY: "${AI_API_KEY}"
+      # AI_BASE_URL: "https://api.meta.ai/v1"
+      # AI_MODEL: "muse-spark-1.3"
+    ports:
+      - "8080:8080"
+    volumes:
+      # O banco H2 fica neste volume: sobrevive a `docker compose down/up` e rebuilds
+      - casa-data:/app/data
+    mem_limit: 768m        # teto duro do container (a JVM usa no máximo 512m)
+    logging:
+      driver: json-file
+      options:
+        max-size: "2m"     # evita log infinito comendo o disco da VM
+        max-file: "3"
+
+volumes:
+  casa-data:

@@ -1,0 +1,18 @@
+# Perfil "prod" — configuração para a VM Oracle Cloud Free Tier (2 GB).
+# Ative com SPRING_PROFILES_ACTIVE=prod (o deploy/ já faz isso).
+spring:
+  datasource:
+    # Dados em arquivo dentro do volume/diretório CASA_DATA_DIR (sobrevive a restart/redeploy).
+    url: jdbc:h2:file:${CASA_DATA_DIR:./data}/casa;DB_CLOSE_ON_EXIT=FALSE
+  h2:
+    console:
+      enabled: false        # console web do banco DESLIGADO em produção (segurança)
+  jpa:
+    show-sql: false
+
+server:
+  port: ${PORT:8080}
+
+logging:
+  level:
+    br.com.casalista: INFO   # log enxuto: menos I/O e disco numa VM pequena

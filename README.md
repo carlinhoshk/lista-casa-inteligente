@@ -40,3 +40,34 @@ AI_API_KEY=... AI_BASE_URL=https://api.meta.ai/v1 AI_MODEL=muse-spark-1.3 \
 ```
 
 Sem o perfil `ai`, o assistente usa regras locais (não chama nenhuma IA externa e não gasta tokens).
+
+## Deploy na Oracle (2 GB)
+
+Ver **[DEPLOY.md](DEPLOY.md)**: Docker Compose (recomendado) ou jar + systemd,
+com heap de 512 MB, swap de emergência e dados em volume. Resumo:
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+curl http://localhost:8080/api/saude
+```
+
+## Endpoints principais
+
+| Método | Rota | Para quê |
+|---|---|---|
+| POST | `/api/casas` | Criar a casa (household compartilhado) |
+| POST | `/api/casas/{id}/moradores` | Cadastrar morador e restrições (motivo privado não vaza) |
+| POST | `/api/casas/{id}/itens?moradorId=` | Adicionar item à lista |
+| GET | `/api/casas/{id}/itens/ordenados` | Pendentes agrupados pela ordem dos corredores |
+| GET | `/api/casas/{id}/resumo` | Total estimado × orçamento mensal |
+| POST | `/api/casas/{id}/despensa` | Lançar item na despensa |
+| GET | `/api/casas/{id}/despensa/sugestoes` | O que está acabando e não está na lista |
+| POST | `/api/casas/{id}/agentes/propor` | Negociação simulada entre agentes dos moradores |
+| POST | `/api/casas/{id}/assistente/perguntar` | Chat com o assistente (regras ou IA) |
+
+## Rota para o Muse Network
+
+O desenho de como estes endpoints virariam tools de um connector do Muse
+(incluindo o que falta: OAuth, verificação da empresa, sensitive writes)
+está em **[docs/muse-connector.md](docs/muse-connector.md)**.
