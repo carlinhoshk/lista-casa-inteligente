@@ -1,0 +1,26 @@
+# Configuração padrão (perfil "default") — pensada para desenvolvimento local e para a VM Oracle de 2 GB.
+# Em produção na VM, o perfil "prod" (application-prod.yml) sobrescreve apenas o essencial.
+spring:
+  application:
+    name: lista-casa-inteligente
+  datasource:
+    # H2 em arquivo: persiste no disco sem precisar de um servidor de banco separado.
+    url: jdbc:h2:file:./data/casa;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      # "update" cria/atualiza as tabelas sem apagar os dados existentes a cada restart.
+      ddl-auto: update
+    show-sql: false        # desligado: log de SQL consome CPU e memória na VM pequena
+    open-in-view: false    # boa prática: evita deixar conexão aberta durante a renderização
+  h2:
+    console:
+      enabled: true        # console web do H2 em /h2-console (somente estudo; desligar em produção)
+
+server:
+  port: 8080
+  # Limita o tamanho do corpo da requisição: nossa API só recebe JSON pequeno.
+  tomcat:
+    max-http-form-post-size: 1MB

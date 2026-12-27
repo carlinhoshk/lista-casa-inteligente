@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+      Projeto de ESTUDO: Lista de Compras Inteligente da Casa.
+      Stack escolhida para rodar em VM Oracle Cloud Free Tier com apenas 2 GB de RAM:
+      monólito Spring Boot + H2 em arquivo (sem banco externo, sem Redis, sem Docker obrigatório).
+      O perfil Maven "ai" adiciona o starter de modelo do Spring AI; sem ele, a aplicação
+      sobe leve e usa um assistente baseado em regras (ver Sprint 3).
+    -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.16</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>br.com.casalista</groupId>
+    <artifactId>lista-casa-inteligente</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>lista-casa-inteligente</name>
+    <description>Lista de compras inteligente da casa — projeto de estudo com Spring AI</description>
+
+    <properties>
+        <java.version>21</java.version>
+        <!-- BOM do Spring AI: centraliza as versões das bibliotecas de IA. -->
+        <spring-ai.version>1.1.8</spring-ai.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <!-- Web (Tomcat embarcado): expõe a API REST JSON. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- JPA/Hibernate: persistência das casas, moradores, itens e despensa. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!-- Validação das requisições (ex.: nome de item obrigatório). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!--
+          H2 em ARQUIVO (runtime): banco embarcado e leve, ideal para os 2 GB da Oracle.
+          Os dados sobrevivem ao reboot porque ficam em arquivo no disco da VM.
+        -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!--
+          PostgreSQL (runtime, opcional): entra apenas quando o datasource apontar para ele.
+          Deixamos o driver no classpath para facilitar a migração futura sem mexer no pom.
+        -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!--
+          Cliente de chat do Spring AI (somente as classes ChatClient/ChatModel).
+          O bean ChatClient só é criado no perfil "ai" (Sprint 3); no perfil padrão
+          NÃO carregamos nenhum modelo de IA, economizando memória na VM.
+        -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-client-chat</artifactId>
+        </dependency>
+
+        <!-- Testes: contexto Spring, JUnit 5 e MockMvc para os controllers. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <profiles>
+        <!--
+          Perfil Maven "ai": inclui o starter OpenAI-compatible do Spring AI.
+          Uso: mvn -Pai package -DskipTests
+          Depois rode com SPRING_PROFILES_ACTIVE=ai e a chave na variável AI_API_KEY.
+          A base URL pode ser qualquer API compatível com OpenAI (inclusive a Meta Model API).
+        -->
+        <profile>
+            <id>ai</id>
+            <dependencies>
+                <dependency>
+                    <groupId>org.springframework.ai</groupId>
+                    <artifactId>spring-ai-starter-model-openai</artifactId>
+                </dependency>
+            </dependencies>
+        </profile>
+    </profiles>
+
+    <build>
+        <plugins>
+            <!-- Gera o jar executável único (java -jar) que será enviado para a VM Oracle. -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>
