@@ -55,7 +55,42 @@ sudo systemctl daemon-reload && sudo systemctl enable --now lista-casa
 journalctl -u lista-casa -f
 ```
 
-## 4. Ligar o Spring AI (opcional, Sprint 3)
+## 4. MCP para testar no Muse (Sprint 5)
+
+O servidor já sobe com MCP ligado (`SPRING_PROFILES_ACTIVE=prod,mcp` no Compose)
+e sem custo de modelo de IA — quem chama as tools é o Muse. Na VM:
+
+```bash
+export MCP_API_KEY=$(openssl rand -hex 24)   # guarde esta chave!
+docker compose up -d --build
+curl -s http://localhost:8080/api/saude
+```
+
+O endpoint é `POST /mcp` (Streamable HTTP) e exige a chave em
+`Authorization: Bearer <MCP_API_KEY>` ou `X-API-Key: <MCP_API_KEY>`.
+Sem chave → `401`; sem `MCP_API_KEY` no servidor → `503` (falha fechada).
+São 13 tools (`tools/list`): criar casa/morador, resumo, itens por corredor,
+despensa, sugestões de reposição, negociação entre agentes etc.
+
+### Registrar/testar no Muse — o que dá hoje
+
+1. **Endpoint público em HTTPS é obrigatório para o portal**: o cadastro de
+   connector (`platform.muse.ai` → Existing MCP) exige URL HTTPS alcançável
+   pelos servidores da Meta. Na VM de estudo, exponha via proxy reverso com
+   TLS (Nginx/Caddy + domínio) ou um túnel temporário (ex.: Cloudflare Tunnel)
+   apontando para a porta 8080. `http://IP:8080/mcp` **não** registra.
+2. No portal: tipo **Existing MCP**, URL `https://<seu-dominio>/mcp`,
+   autenticação **API key** com o valor de `MCP_API_KEY`, e sirva o arquivo
+   de verificação `/.well-known/muse-challenge/<token>` na raiz do host.
+3. A submissão pede ainda **verificação da empresa** (KYB/Persona), política
+   de privacidade consistente e conta de teste — sem empresa aberta, o
+   cadastro fica em rascunho/indeferido; o teste prático das tools, porém,
+   já pode ser feito hoje com qualquer cliente MCP apontando para o `/mcp`
+   (o smoke test com curl está no histórico da Sprint 5).
+
+Para desligar o MCP (VM só com REST): `SPRING_PROFILES_ACTIVE=prod`.
+
+## 5. Ligar o Spring AI (opcional, Sprint 3)
 
 O jar padrão **não** inclui o starter de modelo (economia de memória). Para usar IA:
 
@@ -68,7 +103,7 @@ docker compose up -d --build        # se for Docker, baixe o jar no build com -P
 Sem chave/rede/modelo, o `IaAssistenteCasa` cai graciosamente para o contexto
 bruto da casa — a API nunca quebra por causa da IA.
 
-## 5. Operação mínima
+## 6. Operação mínima
 
 | Tarefa | Comando |
 |---|---|

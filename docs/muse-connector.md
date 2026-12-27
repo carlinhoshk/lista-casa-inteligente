@@ -1,7 +1,13 @@
 # Do estudo ao Muse Network: mapa de integração
 
+**Status (Sprint 5): MCP implementado e testado.** O servidor Spring AI expõe
+`POST /mcp` (Streamable HTTP) com 13 tools sobre `prod,mcp` + `MCP_API_KEY`
+(Bearer ou `X-API-Key`; sem chave → 401, sem segredo no servidor → 503).
+Handshake `initialize`, `tools/list` e `tools/call` validados ao vivo.
+
 Este documento traduz a API atual nos conceitos do Muse Connector Platform
-(ver `platform.muse.ai/docs`) — é um **plano de estudo**, não uma submissão.
+(ver `platform.muse.ai/docs`). O registro oficial é o passo seguinte — ver
+"Registrar/testar no Muse" no `DEPLOY.md`.
 
 ## Premissas
 
@@ -54,8 +60,11 @@ Este documento traduz a API atual nos conceitos do Muse Connector Platform
 
 ## Próximos passos de estudo
 
-1. Expor um servidor MCP fino sobre os services atuais (Spring AI MCP server
-   não entra no jar padrão; seria um módulo/perfil `mcp` separado).
-2. Autenticação por casa (token por household) antes de qualquer exposição.
-3. Fechar pedido via API de um supermercado parceiro (sensitive write) —
-   só depois de 1–2 validados com usuários reais.
+1. ~~Servidor MCP sobre os services atuais~~ **feito na Sprint 5** (perfil
+   Spring `mcp`, starter WebMVC/Streamable, 13 tools, chave de API no `/mcp`).
+2. Autenticação por casa (token por household) antes de qualquer exposição —
+   hoje a chave é única do servidor; qualquer portador chama tools de qualquer casa.
+3. HTTPS público (proxy reverso/túnel) + arquivo `/.well-known/muse-challenge/`
+   para conseguir registrar e testar o connector de dentro do Muse.
+4. Fechar pedido via API de um supermercado parceiro (sensitive write) —
+   só depois dos itens acima validados com usuários reais.

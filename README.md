@@ -65,6 +65,7 @@ curl http://localhost:8080/api/saude
 | GET | `/api/casas/{id}/despensa/sugestoes` | O que está acabando e não está na lista |
 | POST | `/api/casas/{id}/agentes/propor` | Negociação simulada entre agentes dos moradores |
 | POST | `/api/casas/{id}/assistente/perguntar` | Chat com o assistente (regras ou IA) |
+| POST | `/mcp` | Servidor MCP (13 tools) p/ testar como connector no Muse — perfil `mcp` + `MCP_API_KEY` |
 
 ## Rota para o Muse Network
 

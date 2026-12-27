@@ -1,0 +1,38 @@
+# Perfil "mcp": liga o servidor MCP (Spring AI, Streamable HTTP) em /mcp.
+# Uso: SPRING_PROFILES_ACTIVE=prod,mcp MCP_API_KEY=<segredo> java -jar app.jar
+# O starter é "authentication-agnostic": quem protege o endpoint é o FiltroSegurancaMcp
+# (exige a chave acima em Authorization: Bearer <chave> ou X-API-Key: <chave>).
+app:
+  mcp:
+    api-key: ${MCP_API_KEY:}
+
+spring:
+  ai:
+    mcp:
+      server:
+        enabled: true
+        # Streamable HTTP é o transporte atual do MCP (o antigo SSE está deprecado).
+        protocol: STREAMABLE
+        name: lista-casa-inteligente
+        version: 0.1.0
+        type: SYNC
+        instructions: >-
+          Ferramentas da lista de compras compartilhada de uma casa: resumo e orçamento,
+          itens por corredor, despensa, sugestões de reposição e negociação de itens
+          entre moradores respeitando restrições (somente rótulos públicos).
+        capabilities:
+          tool: true
+          resource: false
+          prompt: false
+        # Sem notificações de mudança: nosso conjunto de tools é fixo por versão do app.
+        tool-change-notification: false
+        resource-change-notification: false
+        prompt-change-notification: false
+        annotation-scanner:
+          enabled: true   # registra os beans anotados com @McpTool (CasaMcpFerramentas)
+        streamable-http:
+          mcp-endpoint: /mcp
+          keep-alive-interval: 30s
+          # Limites enxutos para a VM de 2 GB (o padrão seria 10 mil sessões!)
+          max-sessions: 100
+          session-idle-timeout: 5m

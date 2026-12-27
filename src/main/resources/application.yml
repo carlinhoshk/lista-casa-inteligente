@@ -3,6 +3,12 @@
 spring:
   application:
     name: lista-casa-inteligente
+  ai:
+    mcp:
+      server:
+        # DESLIGADO por padrão: o endpoint /mcp só existe com SPRING_PROFILES_ACTIVE contendo "mcp"
+        # (ver application-mcp.yml). Sem isso, nenhum servidor MCP sobe na VM econômica.
+        enabled: false
   datasource:
     # H2 em arquivo: persiste no disco sem precisar de um servidor de banco separado.
     url: jdbc:h2:file:./data/casa;DB_CLOSE_ON_EXIT=FALSE

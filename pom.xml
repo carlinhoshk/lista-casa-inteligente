@@ -91,6 +91,18 @@
             <artifactId>spring-ai-client-chat</artifactId>
         </dependency>
 
+        <!--
+          Servidor MCP do Spring AI (Streamable HTTP, endpoint /mcp) para testar como
+          connector no Muse. Fica DESLIGADO por spring.ai.mcp.server.enabled=false no
+          application.yml e só é ativado com o perfil Spring "mcp" (application-mcp.yml).
+          <optional> apenas evita vazá-lo como dependência transitiva deste artefato.
+        -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-mcp-server-webmvc</artifactId>
+            <optional>true</optional>
+        </dependency>
+
         <!-- Testes: contexto Spring, JUnit 5 e MockMvc para os controllers. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

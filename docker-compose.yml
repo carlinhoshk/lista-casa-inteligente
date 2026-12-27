@@ -6,8 +6,13 @@ services:
     container_name: lista-casa-inteligente
     restart: unless-stopped
     environment:
-      # Perfil de produção: desliga o console H2 e usa /app/data (volume abaixo)
-      SPRING_PROFILES_ACTIVE: prod
+      # Perfil de produção + MCP: desliga o console H2, usa /app/data (volume abaixo)
+      # e liga o servidor MCP em /mcp (Streamable HTTP) para testar no Muse.
+      SPRING_PROFILES_ACTIVE: "${SPRING_PROFILES_ACTIVE:-prod,mcp}"
+      # Chave exigida em toda chamada ao /mcp (Authorization: Bearer ou X-API-Key).
+      # Gere uma forte antes do primeiro up:  openssl rand -hex 24
+      # Sem ela, o /mcp responde 503 (falha fechada) — a REST continua funcionando.
+      MCP_API_KEY: "${MCP_API_KEY:-}"
       CASA_DATA_DIR: /app/data
       PORT: "8080"
       # Heap da JVM: 512 MB deixa folga para o sistema operacional nos 2 GB da VM
