@@ -1,0 +1,16 @@
+# Perfil "ai" (Sprint 3): ativa o modelo de IA via Spring AI (starter OpenAI-compatible,
+# incluído somente quando o Maven roda com -Pai). Sem este perfil, nada de IA é carregado
+# e o assistente por regras assume — economia de memória para a VM Oracle de 2 GB.
+spring:
+  ai:
+    openai:
+      # Chave lida da variável de ambiente (nunca hardcodar em repositório!).
+      api-key: ${AI_API_KEY:}
+      # Base URL de qualquer API compatível com OpenAI. Ex.: Meta Model API:
+      #   AI_BASE_URL=https://api.meta.ai/v1
+      base-url: ${AI_BASE_URL:https://api.meta.ai/v1}
+      chat:
+        options:
+          # Modelo padrão; ajuste por ambiente. Ex.: muse-spark-1.3 (Meta) ou gpt-4o-mini.
+          model: ${AI_MODEL:muse-spark-1.3}
+          temperature: 0.3        # respostas mais factuais, menos criativas
