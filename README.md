@@ -63,6 +63,8 @@ curl http://localhost:8080/api/saude
 | GET | `/api/casas/{id}/resumo` | Total estimado × orçamento mensal |
 | POST | `/api/casas/{id}/despensa` | Lançar item na despensa |
 | GET | `/api/casas/{id}/despensa/sugestoes` | O que está acabando e não está na lista |
+| GET | `/api/casas/{id}/rotina-semana` | Fila semanal de checagem (o Muse puxa; servidor não faz push) |
+| PATCH | `/api/casas/{id}/despensa/{itemId}/descricao` | Última Descrição do Produto (texto + status + fonte) |
 | POST | `/api/casas/{id}/agentes/propor` | Negociação simulada entre agentes dos moradores |
 | POST | `/api/casas/{id}/assistente/perguntar` | Chat com o assistente (regras ou IA) |
 | GET | `/v3/api-docs` | OpenAPI do Balcão (público) — é isto que os custom connectors consomem |
@@ -87,3 +89,7 @@ Regra de bolso: **família usando hoje → Balcão; publicação oficial → Sin
 O desenho de como estes endpoints virariam tools de um connector do Muse
 (incluindo o que falta: OAuth, verificação da empresa, sensitive writes)
 está em **[docs/muse-connector.md](docs/muse-connector.md)**.
+
+Para o morador usar no dia a dia (um único prompt) e para o desenho completo
+de memória/rotina semanal, ver **[docs/USUARIO-MUSE.md](docs/USUARIO-MUSE.md)**
+e **[docs/integracao-muse/](docs/integracao-muse/README.md)**.
