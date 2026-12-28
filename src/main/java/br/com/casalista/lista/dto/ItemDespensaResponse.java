@@ -4,8 +4,9 @@ import br.com.casalista.lista.model.ItemDespensa;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
-/** Item da despensa como sai na API. */
+/** Item da despensa como sai na API, incluindo a ficha "Última Descrição do Produto". */
 public record ItemDespensaResponse(
         Long id,
         String nome,
@@ -15,7 +16,14 @@ public record ItemDespensaResponse(
         BigDecimal quantidadeMinima,
         LocalDate validade,
         String codigoExterno,
-        BigDecimal ultimoPrecoUnitario
+        BigDecimal ultimoPrecoUnitario,
+        String ultimaDescricao,
+        String statusProduto,
+        LocalDateTime descricaoAtualizadaEm,
+        String descricaoPor,
+        String descricaoFonte,
+        BigDecimal consumoDiarioEstimado,
+        LocalDate dataUltimaCompra
 ) {
     public static ItemDespensaResponse de(ItemDespensa item) {
         return new ItemDespensaResponse(
@@ -27,7 +35,14 @@ public record ItemDespensaResponse(
                 item.getQuantidadeMinima(),
                 item.getValidade(),
                 item.getCodigoExterno(),
-                item.getUltimoPrecoUnitario()
+                item.getUltimoPrecoUnitario(),
+                item.getUltimaDescricao(),
+                item.getStatusProduto() != null ? item.getStatusProduto().name() : null,
+                item.getDescricaoAtualizadaEm(),
+                item.getDescricaoPor() != null ? item.getDescricaoPor().getNome() : null,
+                item.getDescricaoFonte() != null ? item.getDescricaoFonte().name() : null,
+                item.getConsumoDiarioEstimado(),
+                item.getDataUltimaCompra()
         );
     }
 }

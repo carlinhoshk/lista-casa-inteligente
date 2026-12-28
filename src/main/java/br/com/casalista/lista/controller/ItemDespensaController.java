@@ -1,5 +1,6 @@
 package br.com.casalista.lista.controller;
 
+import br.com.casalista.lista.dto.AtualizarDescricaoProdutoRequest;
 import br.com.casalista.lista.dto.CriarItemRequest;
 import br.com.casalista.lista.dto.ItemDespensaResponse;
 import br.com.casalista.lista.service.ItemDespensaService;
@@ -39,6 +40,17 @@ public class ItemDespensaController {
     public ItemDespensaResponse atualizarQuantidade(@PathVariable Long itemId,
                                                     @RequestBody AtualizarQuantidadeRequest request) {
         return ItemDespensaResponse.de(itemDespensaService.atualizarQuantidade(itemId, request.quantidade()));
+    }
+
+    /**
+     * Registra a "Última Descrição do Produto" (Sprint 9): texto + status + fonte,
+     * em nome de um morador. É por aqui que o Muse de cada um mantém a ficha viva.
+     */
+    @PatchMapping("/{itemId}/descricao")
+    public ItemDespensaResponse atualizarDescricao(@PathVariable Long casaId,
+                                                   @PathVariable Long itemId,
+                                                   @Valid @RequestBody AtualizarDescricaoProdutoRequest request) {
+        return ItemDespensaResponse.de(itemDespensaService.atualizarDescricao(casaId, itemId, request));
     }
 
     /** Corpo do PATCH de estoque. */

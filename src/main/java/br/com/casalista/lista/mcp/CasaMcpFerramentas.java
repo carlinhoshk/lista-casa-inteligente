@@ -1,11 +1,14 @@
 package br.com.casalista.lista.mcp;
 
+import br.com.casalista.lista.dto.AtualizarDescricaoProdutoRequest;
 import br.com.casalista.lista.dto.CriarCasaRequest;
 import br.com.casalista.lista.dto.CriarItemRequest;
 import br.com.casalista.lista.dto.CriarMoradorRequest;
 import br.com.casalista.lista.dto.ItemListaResponse;
 import br.com.casalista.lista.dto.ProporItemRequest;
 import br.com.casalista.lista.model.CategoriaItem;
+import br.com.casalista.lista.model.FonteDescricao;
+import br.com.casalista.lista.model.StatusProduto;
 import br.com.casalista.lista.model.TipoRestricao;
 import br.com.casalista.lista.service.AgenteNegociacaoService;
 import br.com.casalista.lista.service.CasaService;
@@ -20,6 +23,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 
@@ -244,6 +248,51 @@ public class CasaMcpFerramentas {
         return "Sugestão aceita, item adicionado à lista: " + descreverItem(item);
     }
 
+    // ------------------------------------------------------------------ rotina semanal e Última Descrição (Sprint 9)
+
+    @McpTool(name = "get_rotina_semana",
+            description = "Read: fila semanal de checagem da casa (prioridade, motivo, última descrição). "
+                    + "Use no início da revisão semanal: o servidor não acorda o agente — quem pergunta é você, quando conversar.")
+    public String getRotinaSemana(@McpToolParam(description = "ID da casa") Long casaId) {
+        var fila = resumoService.listarRotinaSemanal(casaId);
+        if (fila.isEmpty()) {
+            return "Rotina da semana limpa: nenhum item pendente de checagem.";
+        }
+        StringBuilder sb = new StringBuilder("Rotina da semana (prioridade, menor = mais urgente):\n");
+        fila.forEach(i -> sb.append("- prioridade=").append(i.prioridade())
+                .append(" itemId=").append(i.itemDespensaId())
+                .append(" nome=").append(i.nome())
+                .append(" motivo=\"").append(i.motivo()).append("\"")
+                .append(" status=").append(semNulo(i.statusProduto()))
+                .append(" ultimaDescricao=\"").append(semNulo(i.ultimaDescricao())).append("\"")
+                .append(" diasEstimados=").append(semNulo(i.diasEstimadosRestantes()))
+                .append("\n"));
+        return sb.toString().trim();
+    }
+
+    @McpTool(name = "registrar_descricao_produto",
+            description = "Write: salva a Última Descrição do Produto (texto + status CHEIO/METADE/QUASE_ACABANDO/ACABOU/VENCENDO) "
+                    + "e a fonte (FALA_USUARIO, FOTO_GELADEIRA, FOTO_ARMARIO, NOTA_FISCAL, INFERENCIA_MUSE). Não apague estoque sem confirmação do morador.")
+    public String registrarDescricaoProduto(
+            @McpToolParam(description = "ID da casa") Long casaId,
+            @McpToolParam(description = "ID do item na despensa") Long itemId,
+            @McpToolParam(description = "ID do morador em nome de quem registra, opcional", required = false) Long moradorId,
+            @McpToolParam(description = "Descrição curta, ex.: 'metade do pacote, no armário alto'") String texto,
+            @McpToolParam(description = "CHEIO, METADE, QUASE_ACABANDO, ACABOU ou VENCENDO, opcional", required = false) String status,
+            @McpToolParam(description = "FALA_USUARIO, FOTO_GELADEIRA, FOTO_ARMARIO, NOTA_FISCAL ou INFERENCIA_MUSE, opcional", required = false) String fonte,
+            @McpToolParam(description = "Quantidade atual percebida, opcional", required = false) BigDecimal quantidadeAtual,
+            @McpToolParam(description = "Consumo diário estimado (na unidade do item), opcional", required = false) BigDecimal consumoDiarioEstimado,
+            @McpToolParam(description = "Validade ISO yyyy-MM-dd, opcional", required = false) String validade) {
+        var item = itemDespensaService.atualizarDescricao(casaId, itemId, new AtualizarDescricaoProdutoRequest(
+                moradorId, texto, parseStatusProduto(status), parseFonte(fonte),
+                quantidadeAtual, consumoDiarioEstimado, parseData(validade)));
+        return "Descricao registrada: id=%d nome=%s status=%s descricao=\"%s\" por=%s fonte=%s"
+                .formatted(item.getId(), item.getNome(), semNulo(item.getStatusProduto()),
+                        semNulo(item.getUltimaDescricao()),
+                        item.getDescricaoPor() != null ? item.getDescricaoPor().getNome() : null,
+                        semNulo(item.getDescricaoFonte()));
+    }
+
     // ------------------------------------------------------------------ negociação entre agentes
 
     @McpTool(name = "propor_item_negociado",
@@ -291,6 +340,41 @@ public class CasaMcpFerramentas {
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException(
                     "Categoria invalida: '" + texto + "'. Valores validos: " + valores(CategoriaItem.class));
+        }
+    }
+
+    private StatusProduto parseStatusProduto(String texto) {
+        if (texto == null || texto.isBlank()) {
+            return null;
+        }
+        try {
+            return StatusProduto.valueOf(texto.trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(
+                    "Status invalido: '" + texto + "'. Valores validos: " + valores(StatusProduto.class));
+        }
+    }
+
+    private FonteDescricao parseFonte(String texto) {
+        if (texto == null || texto.isBlank()) {
+            return null;
+        }
+        try {
+            return FonteDescricao.valueOf(texto.trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(
+                    "Fonte invalida: '" + texto + "'. Valores validos: " + valores(FonteDescricao.class));
+        }
+    }
+
+    private LocalDate parseData(String texto) {
+        if (texto == null || texto.isBlank()) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(texto.trim());
+        } catch (RuntimeException e) {
+            throw new IllegalArgumentException("Data invalida: '" + texto + "'. Use o formato yyyy-MM-dd.");
         }
     }
 
