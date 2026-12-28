@@ -3,6 +3,15 @@
 Guia simples para **uma pessoa**. Repita nas 3 contas da casa (cada um no seu Muse).
 Não precisa entender de servidor: o servidor é a memória compartilhada; o Muse é a voz.
 
+## Compartilhar por QR Code
+
+![QR Code para a página de configuração](qrcodes/lista-casa-setup-muse.png)
+
+Escaneie o QR acima (ou abra
+`https://instance-server-ss-20-04-2026.tail3286d7.ts.net/setup-muse`):
+a página mostra este mesmo prompt com botão **Copiar**. O QR **não**
+contém a chave da casa — ela é digitada no formulário seguro do Muse.
+
 ## Antes de começar
 
 Você já tem (ou vai criar agora) o connector **Lista Casa Inteligente**, apontando
