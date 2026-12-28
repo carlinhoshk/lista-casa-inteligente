@@ -35,6 +35,15 @@ public class ItemDespensa {
     /** Validade opcional (controle de vencimento em versão futura). */
     private LocalDate validade;
 
+    /**
+     * Código do produto na loja emissora (vem da consulta resumida da NFC-e — Foto 1).
+     * Serve para casar o mesmo produto em notas futuras do mesmo mercado, sem depender do nome abreviado.
+     */
+    private String codigoExterno;
+
+    /** Último preço unitário visto numa nota importada (não é histórico completo — só o mais recente). */
+    private BigDecimal ultimoPrecoUnitario;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "casa_id", nullable = false)
     private Casa casa;
@@ -89,6 +98,22 @@ public class ItemDespensa {
 
     public void setValidade(LocalDate validade) {
         this.validade = validade;
+    }
+
+    public String getCodigoExterno() {
+        return codigoExterno;
+    }
+
+    public void setCodigoExterno(String codigoExterno) {
+        this.codigoExterno = codigoExterno;
+    }
+
+    public BigDecimal getUltimoPrecoUnitario() {
+        return ultimoPrecoUnitario;
+    }
+
+    public void setUltimoPrecoUnitario(BigDecimal ultimoPrecoUnitario) {
+        this.ultimoPrecoUnitario = ultimoPrecoUnitario;
     }
 
     public Casa getCasa() {

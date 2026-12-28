@@ -13,7 +13,9 @@ public record ItemDespensaResponse(
         String unidade,
         String categoria,
         BigDecimal quantidadeMinima,
-        LocalDate validade
+        LocalDate validade,
+        String codigoExterno,
+        BigDecimal ultimoPrecoUnitario
 ) {
     public static ItemDespensaResponse de(ItemDespensa item) {
         return new ItemDespensaResponse(
@@ -23,7 +25,9 @@ public record ItemDespensaResponse(
                 item.getUnidade(),
                 item.getCategoria().name(),
                 item.getQuantidadeMinima(),
-                item.getValidade()
+                item.getValidade(),
+                item.getCodigoExterno(),
+                item.getUltimoPrecoUnitario()
         );
     }
 }

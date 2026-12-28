@@ -15,6 +15,12 @@ import java.util.Map;
 @RestControllerAdvice
 public class TratamentoErros {
 
+    /** Nota fiscal (Foto 1): status carrega a semântica (422 inválida, 409 duplicada, 502 SEFAZ). */
+    @ExceptionHandler(NotaFiscalException.class)
+    public ResponseEntity<Map<String, String>> tratarNotaFiscal(NotaFiscalException ex) {
+        return ResponseEntity.status(ex.getStatus()).body(Map.of("erro", ex.getMessage()));
+    }
+
     /** Recurso inexistente → 404 com a mensagem de negócio. */
     @ExceptionHandler(RecursoNaoEncontradoException.class)
     public ResponseEntity<Map<String, String>> tratarNaoEncontrado(RecursoNaoEncontradoException ex) {
