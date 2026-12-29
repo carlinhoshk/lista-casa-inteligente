@@ -1,9 +1,48 @@
-# Lista de Compras Inteligente da Casa 🛒🏠
+<p align="center">
+  <img src="https://muse.ai/images/favicon/app-squiggle.svg" width="72" alt="Muse — agente pessoal de IA da Meta">
+</p>
 
-Backend de estudo em **Spring Boot + Spring AI** para uma casa com **3 moradores**:
-cada pessoa tem o seu Muse, e os três Muses compartilham **o mesmo estado** —
-lista de compras, despensa, última descrição dos produtos e compras — através
-deste servidor, sem expor motivos privados entre eles.
+<h1 align="center">ListaCasa Inteligente × Muse</h1>
+
+<p align="center">
+  <strong>Três pessoas, três Muses, uma só memória da casa.</strong><br>
+  Lista de compras, despensa, rotina semanal e notas — conversando com o
+  <strong>Muse da Meta</strong> de cada morador, sem expor dados privados entre eles.
+</p>
+
+<p align="center">
+  <a href="https://github.com/carlinhoshk/lista-casa-inteligente/actions/workflows/ci.yml"><img src="https://github.com/carlinhoshk/lista-casa-inteligente/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/Meta%20Muse-0082FB?style=for-the-badge&amp;logo=meta&amp;logoColor=white" alt="Meta Muse">
+  <img src="https://img.shields.io/badge/MCP-Streamable%20HTTP-0064E0?style=for-the-badge" alt="MCP Streamable HTTP">
+  <img src="https://img.shields.io/badge/REST-OpenAPI-6DB33F?style=for-the-badge&amp;logo=spring&amp;logoColor=white" alt="REST OpenAPI">
+  <img src="https://img.shields.io/badge/Java%2021-ED8B00?style=for-the-badge&amp;logo=openjdk&amp;logoColor=white" alt="Java 21">
+  <img src="https://img.shields.io/badge/Spring%20Boot%203.5-6DB33F?style=for-the-badge&amp;logo=springboot&amp;logoColor=white" alt="Spring Boot 3.5">
+  <img src="https://img.shields.io/badge/Spring%20AI%201.1-5A9FF5?style=for-the-badge&amp;logo=spring&amp;logoColor=white" alt="Spring AI 1.1">
+  <img src="https://img.shields.io/badge/Docker-Oracle%20Free%20Tier-2496ED?style=for-the-badge&amp;logo=docker&amp;logoColor=white" alt="Docker na Oracle Free Tier">
+  <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="Licença MIT">
+</p>
+
+## ✨ Por que o Muse é o centro
+
+Backend em **Spring Boot + Spring AI** feito para viver atrás do **Muse da Meta**:
+cada morador tem o seu Muse, e os três compartilham **o mesmo estado** — lista de
+compras, despensa, última descrição dos produtos e compras — através deste servidor.
+
+- **Muse no app de cada morador (hoje):** custom connector privado criado a partir
+  do OpenAPI do **Balcão REST** — sem aprovação da Meta, sem publicar nada.
+- **Rotina semanal conversacional:** o Muse consulta a fila da casa, pergunta um
+  item por vez (“cheio, metade ou quase acabando?”) e salva a resposta na ficha
+  compartilhada do produto. O servidor não acorda o Muse — a conversa puxa a fila.
+- **Visão do Muse, memória do servidor:** foto da geladeira/armário vira proposta
+  de ajuste confirmada; foto da nota vira importação pela consulta oficial (QR/chave),
+  sem OCR frágil no corpo da nota.
+- **MCP pelo Sino:** o mesmo backend exposto via Model Context Protocol para o
+  portal oficial de connectors e para clientes MCP locais (Muse Code, Inspector).
+- **Privacidade por construção:** restrições alimentares trafegam só pelo rótulo
+  público (“sem glúten”); o motivo privado nunca sai nas DTOs.
+
+> Novo por aqui? Escaneie o QR em [docs/USUARIO-MUSE.md](docs/USUARIO-MUSE.md),
+> cole **um único prompt** no seu Muse e diga **“rotina da casa”**.
 
 > Restrições reais do projeto: rodar numa VM Oracle Cloud Free Tier de ~1 GB
 > (952 MiB úteis), monólito único, H2 em arquivo, heap limitado e custo zero de
@@ -176,6 +215,7 @@ Ver **[DEPLOY.md](DEPLOY.md)**. Resumo do ambiente real:
 | 9 | Última Descrição do Produto + rotina semanal; MCP sobe para 15 tools |
 | 10 | Documentação de integração Muse × backend e guia do usuário (1 prompt) |
 | 11 | Página `/setup-muse` + QR Code da família (sem chave embutida) |
+| 12 | README de apresentação (system design + diagramas), Maven Wrapper e CI |
 
 ## Limites honestos e próximos passos
 
@@ -188,3 +228,9 @@ Ver **[DEPLOY.md](DEPLOY.md)**. Resumo do ambiente real:
 Documentação detalhada: **[docs/integracao-muse/](docs/integracao-muse/README.md)** ·
 guia do morador: **[docs/USUARIO-MUSE.md](docs/USUARIO-MUSE.md)** ·
 portal/MCP: **[docs/muse-connector.md](docs/muse-connector.md)**.
+
+---
+
+*Muse e Meta são marcas da Meta Platforms, Inc. O ícone ao lado do título é
+carregado do site oficial (`muse.ai`) apenas para identificar o produto em
+uso nominativo; este projeto não tem afiliação ou endosso da Meta.*
