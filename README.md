@@ -15,23 +15,21 @@ deste servidor, sem expor motivos privados entre eles.
 
 ```mermaid
 flowchart TB
-    subgraph Casa["Casa — 3 pessoas"]
-        P1["Morador A<br/>Muse próprio"]
-        P2["Morador B<br/>Muse próprio"]
-        P3["Morador C<br/>Muse próprio"]
+    subgraph Casa["Casa - 3 pessoas"]
+        P1["Morador A<br/>Muse proprio"]
+        P2["Morador B<br/>Muse proprio"]
+        P3["Morador C<br/>Muse proprio"]
     end
-
     subgraph Meta["Meta (nuvem)"]
-        CR["Custom connector REST<br/>(privado, por conta)"]
-        MP["Portal de connectors<br/>(MCP oficial)"]
+        CR["Custom connector REST<br/>privado por conta"]
+        MP["Portal de connectors<br/>MCP oficial"]
     end
-
     subgraph VM["VM Oracle"]
-        FUN["Tailscale Funnel<br/>HTTPS público"]
-        subgraph APP["Container Spring Boot :8080 (localhost)"]
-            BAL["🛒 Balcão da Casa — REST<br/>/api/** + /v3/api-docs<br/>chave CASA_API_KEY"]
-            SINO["🔔 Sino do Portal — MCP<br/>/mcp (Streamable HTTP)<br/>chave MCP_API_KEY"]
-            SVC["Services (regras únicas)"]
+        FUN["Tailscale Funnel<br/>HTTPS publico"]
+        subgraph APP["Spring Boot :8080 (localhost)"]
+            BAL["Balcao da Casa - REST<br/>/api e /v3/api-docs<br/>chave CASA_API_KEY"]
+            SINO["Sino do Portal - MCP<br/>/mcp Streamable HTTP<br/>chave MCP_API_KEY"]
+            SVC["Services - regras unicas"]
             SDB[("H2 em arquivo<br/>volume lista-casa-data")]
             BAL --> SVC
             SINO --> SVC
@@ -40,15 +38,11 @@ flowchart TB
         FUN --> BAL
         FUN --> SINO
     end
-
-    SEFAZ[("SEFAZ-SP<br/>consulta resumida NFC-e")]
-
     P1 --> CR
     P2 --> CR
     P3 --> CR
-    CR -->|"HTTPS + X-API-Key"| FUN
-    MP -->|"Existing MCP + desafio do host"| FUN
-    BAL -->|"importar nota (link do QR)"| SEFAZ
+    CR --> FUN
+    MP --> FUN
 ```
 
 Leitura do desenho:
@@ -96,99 +90,18 @@ Regra de bolso: **família usando hoje → Balcão; publicação oficial → Sin
 
 ## Fluxos principais
 
-### 1. Rotina semanal — o Muse puxa, o servidor não acorda ninguém
+Resumos curtos — diagramas completos em [docs/diagramas.md](docs/diagramas.md):
 
-```mermaid
-sequenceDiagram
-    participant U as Morador
-    participant M as Muse (conta dele)
-    participant B as Balcão REST
-    U->>M: "rotina da casa"
-    M->>B: GET /casas/1/rotina-semana
-    B-->>M: fila priorizada (acabou, vencendo, quase acabando, descrição velha)
-    M->>U: "O café está cheio, pela metade ou quase acabando?"
-    U-->>M: "metade"
-    M->>B: PATCH /despensa/{id}/descricao {status: METADE, fonte: FALA_USUARIO}
-    B-->>M: ficha atualizada
-    M->>U: confirma e, se acabou, propõe adicionar à lista
-```
+- **Rotina semanal:** o Muse consulta `GET /rotina-semana`, pergunta um item por vez
+  (“cheio, metade ou quase acabando?”) e salva a **Última Descrição** no servidor.
+  O servidor não faz push — a fila é calculada na leitura.
+- **Nota pelo rodapé (sem OCR):** foto só do rodapé (QR + chave) → valida a chave →
+  importa pela URL oficial do QR; a mesma chave de novo retorna 409.
+- **Geladeira/armário:** o Muse compara a foto com a despensa, propõe só as
+  diferenças e só salva após confirmação.
 
-O servidor **não tem push**: "lembrete" aqui é uma fila calculada na leitura.
-A iniciativa/personalidade semanal mora na instrução do Muse de cada conta;
-os fatos ficam no backend, iguais para os 3. Ver `docs/integracao-muse/03-*`.
-
-### 2. Nota fiscal pelo rodapé — sem OCR
-
-```mermaid
-sequenceDiagram
-    participant U as Morador
-    participant M as Muse
-    participant B as Balcão REST
-    participant S as SEFAZ-SP
-    U->>M: foto só do rodapé (QR + chave) ou link do QR copiado
-    M->>B: POST /notas/validar-chave (44 dígitos, módulo 11)
-    M->>B: POST /notas/importar-url (link completo do QR)
-    B->>S: GET consulta resumida oficial
-    S-->>B: HTML com itens/preços/totais
-    B->>B: casa por código/nome, soma estoque, guarda último preço
-    B-->>M: criados/atualizados + total
-    Note over B: mesma chave de novo → 409 (anti-duplicidade)
-```
-
-Só a chave não basta para importar (a consulta pública exige captcha);
-o link completo do QR é a fonte. OCR do corpo da nota foi descartado:
-letra miúda/desbotada + idoso não consegue operar câmera/OCR com confiabilidade.
-
-### 3. Foto de geladeira/armário
-
-```mermaid
-flowchart LR
-    U["Morador fotografa<br/>geladeira/armário"] --> M["Muse (visão)<br/>compara com GET /despensa"]
-    M --> C{"Confirma<br/>com o morador?"}
-    C -->|sim| B["Atualiza ficha/estoque<br/>fonte=FOTO_*"]
-    C -->|não| X["Nada é salvo"]
-```
-
-A imagem não vai para a VM: o Muse extrai, propõe e o Balcão persiste o JSON.
-
-## Modelo de dados (simplificado)
-
-```mermaid
-erDiagram
-    CASA ||--o{ MORADOR : tem
-    MORADOR ||--o{ RESTRICAO : declara
-    CASA ||--o{ ITEM_LISTA : possui
-    MORADOR ||--o{ ITEM_LISTA : adicionou
-    CASA ||--o{ ITEM_DESPENSA : estoca
-    MORADOR ||--o{ ITEM_DESPENSA : descreveu
-    CASA ||--o{ COMPRA_IMPORTADA : importa
-    ITEM_DESPENSA {
-        bigint id
-        string nome
-        decimal quantidade
-        string unidade
-        string categoria
-        decimal quantidadeMinima
-        date validade
-        string codigoExterno
-        decimal ultimoPrecoUnitario
-        string ultimaDescricao
-        string statusProduto
-        datetime descricaoAtualizadaEm
-        decimal consumoDiarioEstimado
-    }
-    COMPRA_IMPORTADA {
-        string chave UK
-        string emitente
-        int totalItens
-        decimal valorTotal
-        decimal desconto
-        decimal valorPago
-    }
-```
-
-Privacidade por construção: `Restricao.motivoPrivado` existe no banco, mas
-**nenhuma DTO pública o expõe** — só o rótulo (`sem glúten`, `sem lactose`…).
+Privacidade: `Restricao.motivoPrivado` existe no banco, mas nenhuma DTO pública
+o expõe — só o rótulo público.
 
 ## Estrutura do projeto
 
