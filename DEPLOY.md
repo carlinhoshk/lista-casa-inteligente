@@ -69,8 +69,20 @@ curl -s http://localhost:8080/api/saude
 O endpoint é `POST /mcp` (Streamable HTTP) e exige a chave em
 `Authorization: Bearer <MCP_API_KEY>` ou `X-API-Key: <MCP_API_KEY>`.
 Sem chave → `401`; sem `MCP_API_KEY` no servidor → `503` (falha fechada).
-São 13 tools (`tools/list`): criar casa/morador, resumo, itens por corredor,
+São 16 tools (`tools/list`): criar casa/morador, resumo, itens por corredor,
 despensa, sugestões de reposição, negociação entre agentes etc.
+
+### Suporte: chamados do Muse como issues (Sprint 14)
+
+O Muse abre chamados em `POST /api/casas/{id}/suporte` (REST) ou na tool
+`abrir_chamado_suporte` (MCP). O servidor cria a issue no GitHub com os labels
+`suporte` e `origem:muse`, e o workflow `suporte-projeto.yml` põe o card em *Novo*.
+
+1. Crie um **PAT fine-grained** só para este repositório, com **Issues: read and write**
+   e validade curta (github.com/settings/personal-access-tokens).
+2. Entregue ao container como `SUPORTE_GITHUB_TOKEN` (nunca no repositório nem no chat).
+3. Sem o token, o endpoint responde `503` — o resto do sistema não é afetado.
+4. Limite embutido: 5 chamados por casa por hora (`app.suporte.limite-por-hora`).
 
 ### Registrar/testar no Muse — o que dá hoje
 

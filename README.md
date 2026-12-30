@@ -33,7 +33,7 @@ Um produto real, usado por uma família, que também serve de vitrine de quatro 
 | Área | O que está feito aqui | Onde ver |
 |---|---|---|
 | **🤖 IA** | Integração com o **Muse da Meta** (visão + conversa), Spring AI com `ChatClient` opcional, memória compartilhada fora do modelo, confirmação humana antes de gravar | [Por que o Muse é o centro](#-por-que-o-muse-é-o-centro), [docs/integracao-muse](docs/integracao-muse/README.md) |
-| **🔌 MCP** | Servidor MCP (Streamable HTTP) com **15 tools**, autenticação por chave, desafio de verificação do host e paridade com o REST | [Balcão × Sino](#-balcão-rest--sino-mcp), [docs/muse-connector.md](docs/muse-connector.md) |
+| **🔌 MCP** | Servidor MCP (Streamable HTTP) com **16 tools**, autenticação por chave, desafio de verificação do host e paridade com o REST | [Balcão × Sino](#-balcão-rest--sino-mcp), [docs/muse-connector.md](docs/muse-connector.md) |
 | **☁️ Infra** | Monólito em **VM Oracle Free Tier de 952 MiB**, container com limite de memória, volume persistente, HTTPS via Tailscale Funnel sem abrir porta, falha fechada sem chave | [Deploy atual](#deploy-atual-oracle-cloud-free-tier), [DEPLOY.md](DEPLOY.md) |
 | **🎧 Suporte** | Chamados como issues do GitHub, board no **GitHub Projects**, template de formulário, labels de gravidade/origem e automação por Actions | [Suporte e automação](#-suporte-e-automação-github-actions) |
 
@@ -140,6 +140,7 @@ Regra de bolso: **família usando hoje → Balcão; publicação oficial → Sin
 | Negociação entre agentes respeitando restrições | ✅ | ✅ |
 | Nota pelo rodapé (validar chave / importar URL do QR) | ✅ | ❌ (roadmap) |
 | Assistente da casa (regras ou IA) | ✅ | ❌ |
+| Abrir chamado de suporte (vira issue marcada `origem:muse`) | ✅ | ✅ (`abrir_chamado_suporte`) |
 | Health check público | ✅ | — |
 
 ## Fluxos principais
@@ -165,7 +166,7 @@ src/main/java/br/com/casalista/lista/
 │                NotaFiscalRodapeService · PaginaSetupMuseController (/setup-muse)
 ├── controller/  REST (atendentes do Balcão): casas, moradores, itens, despensa,
 │                resumo/rotina, agentes, assistente, nota fiscal, saúde
-├── mcp/         🔔 Sino: CasaMcpFerramentas (15 tools), FiltroSegurancaMcp,
+├── mcp/         🔔 Sino: CasaMcpFerramentas (16 tools), FiltroSegurancaMcp,
 │                DesafioMuseController (/.well-known/muse-challenge/*)
 ├── assistente/  Assistente por regras (!ai) e via ChatClient (perfil ai)
 ├── service/     regras de negócio (fonte única dos dois canais)
@@ -188,7 +189,7 @@ DEPLOY.md                    subir na Oracle (Docker ou jar+systemd)
 Pré-requisitos: **JDK 21** e Maven 3.9+ (ou `./mvnw`).
 
 ```bash
-./mvnw test                  # suíte completa (26 testes)
+./mvnw test                  # suíte completa (34 testes)
 ./mvnw spring-boot:run       # dev: REST sem chaves, console H2 em /h2-console
 curl localhost:8080/api/saude
 curl localhost:8080/v3/api-docs
@@ -200,7 +201,7 @@ Modos (perfis Spring × perfis Maven):
 |---|---|---|
 | Dev padrão | `./mvnw spring-boot:run` | REST livre para teste, assistente por regras |
 | IA opcional | `./mvnw -Pai package` + `SPRING_PROFILES_ACTIVE=ai AI_API_KEY=...` | `ChatClient` OpenAI-compatible (Meta Model API etc.) |
-| MCP local | `./mvnw package` + `SPRING_PROFILES_ACTIVE=mcp MCP_API_KEY=...` | endpoint `/mcp` com 15 tools |
+| MCP local | `./mvnw package` + `SPRING_PROFILES_ACTIVE=mcp MCP_API_KEY=...` | endpoint `/mcp` com 16 tools |
 | Produção | `./mvnw package` + `SPRING_PROFILES_ACTIVE=prod CASA_API_KEY=...` | Balcão trancado, H2 console desligado |
 
 > Sem `CASA_API_KEY`, em `prod` todo `/api/**` (exceto saúde/OpenAPI) responde **503**
@@ -224,12 +225,12 @@ chamado vira **issue**, e a issue aparece como **card** num board.
 
 | Peça | Arquivo | Estado |
 |---|---|---|
-| **CI** — roda `./mvnw test` (26 testes, JDK 21 Temurin, cache Maven) em todo push e PR para `main` | [`ci.yml`](.github/workflows/ci.yml) | ✅ funcionando |
+| **CI** — roda `./mvnw test` (34 testes, JDK 21 Temurin, cache Maven) em todo push e PR para `main` | [`ci.yml`](.github/workflows/ci.yml) | ✅ funcionando |
 | **Formulário de chamado** — tipo, gravidade, relato e contexto; issues em branco desativadas | [`chamado-suporte.yml`](.github/ISSUE_TEMPLATE/chamado-suporte.yml) | ✅ funcionando |
 | **Board "Suporte ListaCasa"** (GitHub Projects) — colunas *Novo → Triagem → Em andamento → Resolvido* | Project do repositório | ✅ funcionando |
 | **Labels** — `suporte`, `bug`, `sugestão`, `dúvida`, `origem:muse`, `gravidade:alta/média/baixa` | configuração do repositório | ✅ funcionando |
 | **Sincronização issue → card** — issue com label `suporte` entra em *Novo*; ao fechar vai para *Resolvido* | [`suporte-projeto.yml`](.github/workflows/suporte-projeto.yml) | ✅ funcionando |
-| **Endpoint `POST /api/casas/{id}/suporte`** — o Muse cria o chamado pelo servidor, com confirmação do morador | — | 📋 planejado |
+| **Endpoint `POST /api/casas/{id}/suporte`** (+ tool MCP `abrir_chamado_suporte`) — o Muse cria a issue pelo servidor, só após o “pode enviar” do morador | [`suporte/`](src/main/java/br/com/casalista/lista/suporte) | ✅ implementado (liga com `SUPORTE_GITHUB_TOKEN`) |
 
 Decisões que valem citar:
 
@@ -243,6 +244,14 @@ Decisões que valem citar:
   duplicar card; rotular de novo não tira um card de *Triagem*/*Em andamento*, e reabrir uma issue *Resolvida* a devolve para *Novo*.
 - **Privacidade no chamado.** O formulário pede para não incluir dados privados
   (como o motivo de uma restrição alimentar), pelo mesmo princípio do resto do sistema.
+- **Dá para saber quem abriu.** Chamado do Muse leva o label `origem:muse`, o prefixo
+  `[Muse]` no título (visível no card do board) e um aviso no topo do corpo; issue
+  aberta à mão não tem nada disso.
+- **Texto do morador é dado, não instrução.** Menções `@usuario` são neutralizadas
+  (o chamado não notifica ninguém), o relato vai numa citação, há limite de tamanho
+  e de **5 chamados por casa por hora**.
+- **Token mínimo e falha fechada.** O servidor usa um PAT só com *Issues: read and write*;
+  sem `SUPORTE_GITHUB_TOKEN` o endpoint responde 503.
 - **Sem push do servidor.** Quem acompanha os chamados é o dono, consultando o board.
 
 ## Sprints entregues
@@ -263,7 +272,7 @@ Decisões que valem citar:
 | 11 | Página `/setup-muse` + QR Code da família (sem chave embutida) |
 | 12 | README de apresentação (system design + diagramas), Maven Wrapper e CI |
 | 13 | Apresentação focada no Muse da Meta, badges, licença MIT e base open source |
-| 14 | Suporte: board no GitHub Projects, template de chamado, labels e workflow de sincronização issue → card |
+| 14 | Suporte: board no GitHub Projects, template, labels, workflow issue → card e endpoint/tool que o Muse usa para abrir chamados |
 
 ## Limites honestos e próximos passos
 

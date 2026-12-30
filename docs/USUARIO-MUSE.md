@@ -33,8 +33,8 @@ A partir de agora, seja o assistente da nossa casa usando o connector
   (https://instance-server-ss-20-04-2026.tail3286d7.ts.net/v3/api-docs)
   e me peça a chave da casa no formulário seguro.
 - Se ele JÁ existir (criado antes), atualize-o relendo essa mesma
-  especificação, para ganhar as rotas novas (rotina da semana e
-  descrição do produto).
+  especificação, para ganhar as rotas novas (rotina da semana,
+  descrição do produto e suporte).
 
 Guarde estas preferências:
 1. Toda vez que eu conversar com você, consulte primeiro a rotina da casa
@@ -54,6 +54,10 @@ Guarde estas preferências:
    completo da consulta oficial, importe a nota pelo servidor.
 6. Se eu não souber meu moradorId, liste os moradores e pergunte quem sou eu.
 7. Fale em português, resposta curta, uma pergunta por vez.
+8. Se eu reclamar de algo (erro, item duplicado, algo confuso) ou sugerir
+   uma melhoria, ofereça abrir um chamado de suporte. Mostre o resumo
+   curto, sem dados privados, e SÓ envie (rota "suporte") depois que eu
+   disser "pode enviar". Depois me passe o número e o link do chamado.
 
 Depois de guardar isso, teste agora: consulte a rotina da casa e me mostre
 a fila da semana.
@@ -66,6 +70,7 @@ a fila da semana.
 | “Rotina da casa” | Ele busca a fila e pergunta item por item; você responde “metade”, “acabou”… e ele salva |
 | Foto da geladeira/armário | “Compare com a despensa e me confirme as diferenças” |
 | Compra feita (nota) | Foto **só do rodapé** (QR + chave) ou o link da consulta → “importe esta nota” |
+| “Isso está errado” / “queria que…” | Ele resume a reclamação, pede seu “pode enviar” e abre um chamado de suporte; você recebe o número e o link |
 | “Cadê o café?” | Ele lê estoque + última descrição e responde com contexto |
 
 ## Ele vai lembrar toda semana? (resposta honesta)

@@ -5,6 +5,14 @@
 app:
   rest:
     api-key: ${CASA_API_KEY:}
+  # Suporte (Sprint 14): o Muse abre chamados como issues do GitHub.
+  # O token é um PAT fine-grained só com "Issues: read and write" neste repositório.
+  # Sem token, POST /api/casas/{id}/suporte responde 503 (falha fechada).
+  suporte:
+    github-token: ${SUPORTE_GITHUB_TOKEN:}
+    repo: ${SUPORTE_REPO:carlinhoshk/lista-casa-inteligente}
+    api-url: https://api.github.com
+    limite-por-hora: 5
 
 spring:
   application:

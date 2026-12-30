@@ -1,5 +1,6 @@
 package br.com.casalista.lista.exception;
 
+import br.com.casalista.lista.suporte.SuporteException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -18,6 +19,12 @@ public class TratamentoErros {
     /** Nota fiscal (Foto 1): status carrega a semântica (422 inválida, 409 duplicada, 502 SEFAZ). */
     @ExceptionHandler(NotaFiscalException.class)
     public ResponseEntity<Map<String, String>> tratarNotaFiscal(NotaFiscalException ex) {
+        return ResponseEntity.status(ex.getStatus()).body(Map.of("erro", ex.getMessage()));
+    }
+
+    /** Suporte: 503 sem token, 429 no limite por hora, 502 se o GitHub falhar. */
+    @ExceptionHandler(SuporteException.class)
+    public ResponseEntity<Map<String, String>> tratarSuporte(SuporteException ex) {
         return ResponseEntity.status(ex.getStatus()).body(Map.of("erro", ex.getMessage()));
     }
 

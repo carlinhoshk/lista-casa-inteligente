@@ -65,8 +65,8 @@ public class PaginaSetupMuseController {
                 - Se ele NÃO existir ainda, crie-o a partir da especificação
                   %s/v3/api-docs e me peça a chave da casa no formulário seguro.
                 - Se ele JÁ existir (criado antes), atualize-o relendo essa mesma
-                  especificação, para ganhar as rotas novas (rotina da semana e
-                  descrição do produto).
+                  especificação, para ganhar as rotas novas (rotina da semana,
+                  descrição do produto e suporte).
 
                 Guarde estas preferências:
                 1. Toda vez que eu conversar com você, consulte primeiro a rotina da casa
@@ -84,6 +84,10 @@ public class PaginaSetupMuseController {
                    completo da consulta oficial, importe a nota pelo servidor.
                 6. Se eu não souber meu moradorId, liste os moradores e pergunte quem sou eu.
                 7. Fale em português, resposta curta, uma pergunta por vez.
+                8. Se eu reclamar de algo (erro, item duplicado, algo confuso) ou sugerir uma
+                   melhoria, ofereça abrir um chamado de suporte. Mostre o resumo curto, sem dados
+                   privados, e SÓ envie (rota "suporte") depois que eu disser "pode enviar".
+                   Depois me passe o número e o link do chamado.
 
                 Depois de guardar isso, teste agora: consulte a rotina da casa e me mostre a fila da semana.
                 """.formatted(base).strip();

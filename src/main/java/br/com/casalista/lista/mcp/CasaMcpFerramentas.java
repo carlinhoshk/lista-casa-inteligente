@@ -17,6 +17,10 @@ import br.com.casalista.lista.service.ItemDespensaService;
 import br.com.casalista.lista.service.ItemListaService;
 import br.com.casalista.lista.service.MoradorService;
 import br.com.casalista.lista.service.ResumoService;
+import br.com.casalista.lista.suporte.AbrirChamadoRequest;
+import br.com.casalista.lista.suporte.GravidadeChamado;
+import br.com.casalista.lista.suporte.SuporteService;
+import br.com.casalista.lista.suporte.TipoChamado;
 import org.springaicommunity.mcp.annotation.McpTool;
 import org.springaicommunity.mcp.annotation.McpToolParam;
 import org.springframework.context.annotation.Profile;
@@ -59,6 +63,7 @@ public class CasaMcpFerramentas {
     private final ResumoService resumoService;
     private final DespensaService despensaService;
     private final AgenteNegociacaoService agenteNegociacaoService;
+    private final SuporteService suporteService;
 
     public CasaMcpFerramentas(CasaService casaService,
                               MoradorService moradorService,
@@ -66,7 +71,8 @@ public class CasaMcpFerramentas {
                               ItemDespensaService itemDespensaService,
                               ResumoService resumoService,
                               DespensaService despensaService,
-                              AgenteNegociacaoService agenteNegociacaoService) {
+                              AgenteNegociacaoService agenteNegociacaoService,
+                              SuporteService suporteService) {
         this.casaService = casaService;
         this.moradorService = moradorService;
         this.itemListaService = itemListaService;
@@ -74,6 +80,7 @@ public class CasaMcpFerramentas {
         this.resumoService = resumoService;
         this.despensaService = despensaService;
         this.agenteNegociacaoService = agenteNegociacaoService;
+        this.suporteService = suporteService;
     }
 
     // ------------------------------------------------------------------ casa e moradores
@@ -319,6 +326,36 @@ public class CasaMcpFerramentas {
                 .append(" mensagem=\"").append(c.mensagem()).append("\"")
                 .append(" alternativaSugerida=\"").append(c.alternativaSugerida()).append("\"\n"));
         return sb.toString().trim();
+    }
+
+    // ------------------------------------------------------------------ suporte
+
+    @McpTool(name = "abrir_chamado_suporte",
+            description = "Write: registra um chamado de suporte (reclamação, bug, sugestão ou dúvida sobre a lista da casa) "
+                    + "como issue no GitHub, marcada como criada pelo Muse. Só chame DEPOIS de mostrar o resumo ao morador "
+                    + "e ele confirmar; não inclua dados privados (como motivo de restrição alimentar).")
+    public String abrirChamadoSuporte(
+            @McpToolParam(description = "ID da casa") Long casaId,
+            @McpToolParam(description = "ID do morador que está reclamando") Long moradorId,
+            @McpToolParam(description = "BUG, SUGESTAO ou DUVIDA") String tipo,
+            @McpToolParam(description = "Resumo curto do que aconteceu, até 1000 caracteres") String relato,
+            @McpToolParam(description = "BAIXA, MEDIA ou ALTA; padrão MEDIA", required = false) String gravidade,
+            @McpToolParam(description = "Item, rota ou ação envolvida, opcional", required = false) String contexto,
+            @McpToolParam(description = "true somente se o morador confirmou o envio") boolean confirmadoPeloMorador) {
+        var resposta = suporteService.abrir(casaId, new AbrirChamadoRequest(moradorId,
+                parseEnum(TipoChamado.class, tipo, "tipo"),
+                gravidade == null || gravidade.isBlank() ? null : parseEnum(GravidadeChamado.class, gravidade, "gravidade"),
+                relato, contexto, confirmadoPeloMorador));
+        return "%s Link: %s".formatted(resposta.mensagem(), resposta.url());
+    }
+
+    private static <E extends Enum<E>> E parseEnum(Class<E> tipo, String valor, String campo) {
+        try {
+            return Enum.valueOf(tipo, valor.trim().toUpperCase());
+        } catch (IllegalArgumentException | NullPointerException e) {
+            throw new IllegalArgumentException("%s invalido: '%s'. Valores: %s"
+                    .formatted(campo, valor, Arrays.toString(tipo.getEnumConstants())));
+        }
     }
 
     // ------------------------------------------------------------------ helpers de formatação/validação
