@@ -1,0 +1,60 @@
+# Mantém o Project "Suporte ListaCasa" em sincronia com as issues de suporte:
+#   - issue com label "suporte" aberta  -> entra no Project em "Novo"
+#   - issue com label "suporte" fechada -> vai para "Resolvido"
+# Precisa do secret PROJECT_TOKEN (PAT com permissão de Projects),
+# porque o GITHUB_TOKEN padrão não escreve em Projects de usuário.
+name: Suporte → Project
+
+on:
+  issues:
+    types: [opened, labeled, closed, reopened]
+
+env:
+  DONO: carlinhoshk
+  PROJETO: "6"
+  GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+
+jobs:
+  sincronizar:
+    if: contains(github.event.issue.labels.*.name, 'suporte')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Falha clara se o secret não existir
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Crie o secret PROJECT_TOKEN (PAT com permissão de Projects)."
+            exit 1
+          fi
+
+      - name: Colocar o card na coluna certa
+        env:
+          URL: ${{ github.event.issue.html_url }}
+          ACAO: ${{ github.event.action }}
+          ESTADO: ${{ github.event.issue.state }}
+        run: |
+          set -euo pipefail
+          # Fechada = Resolvido; aberta/reaberta/nova = Novo
+          if [ "$ESTADO" = "closed" ]; then STATUS="Resolvido"; else STATUS="Novo"; fi
+
+          # item-add é idempotente: se já está no Project, devolve o mesmo item
+          ITEM=$(gh project item-add "$PROJETO" --owner "$DONO" --url "$URL" --format json --jq '.id')
+
+          PROJ_ID=$(gh project view "$PROJETO" --owner "$DONO" --format json --jq '.id')
+          CAMPO=$(gh project field-list "$PROJETO" --owner "$DONO" --format json \
+                    --jq '.fields[] | select(.name=="Status") | .id')
+          OPCAO=$(gh project field-list "$PROJETO" --owner "$DONO" --format json \
+                    --jq ".fields[] | select(.name==\"Status\") | .options[] | select(.name==\"$STATUS\") | .id")
+
+          # Reaberta/relabel de um card que já está em andamento não deve voltar para Novo
+          if [ "$ACAO" = "labeled" ] || [ "$ACAO" = "reopened" ]; then
+            ATUAL=$(gh project item-list "$PROJETO" --owner "$DONO" --limit 200 --format json \
+                      --jq ".items[] | select(.id==\"$ITEM\") | .status // \"\"")
+            if [ -n "$ATUAL" ] && [ "$STATUS" = "Novo" ]; then
+              echo "Card já está em '$ATUAL'; mantendo."
+              exit 0
+            fi
+          fi
+
+          gh project item-edit --project-id "$PROJ_ID" --id "$ITEM" \
+            --field-id "$CAMPO" --single-select-option-id "$OPCAO"
+          echo "Card movido para $STATUS"
