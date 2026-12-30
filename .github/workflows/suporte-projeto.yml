@@ -55,7 +55,8 @@ jobs:
           OPCAO=$(jq -r --arg s "$STATUS" '.data.node.field.options[] | select(.name==$s) | .id' <<<"$CAMPOS")
           [ -n "$OPCAO" ] || { echo "::error::Coluna '$STATUS' não existe no Project."; exit 1; }
 
-          # Relabel/reabertura de um card já em andamento não deve voltar para Novo
+          # Relabel de um card em Triagem/Em andamento não deve voltar para Novo;
+          # já um card Resolvido volta para Novo ao ser reaberto
           if [ "$STATUS" = "Novo" ] && { [ "$ACAO" = "labeled" ] || [ "$ACAO" = "reopened" ]; }; then
             ATUAL=$(gh api graphql -f item="$ITEM" -f query='
               query($item:ID!){
@@ -63,7 +64,7 @@ jobs:
                   fieldValueByName(name:"Status"){... on ProjectV2ItemFieldSingleSelectValue{name}}
                 }}
               }' --jq '.data.node.fieldValueByName.name // ""')
-            if [ -n "$ATUAL" ]; then
+            if [ -n "$ATUAL" ] && [ "$ATUAL" != "Resolvido" ]; then
               echo "Card já está em '$ATUAL'; mantendo."
               exit 0
             fi
