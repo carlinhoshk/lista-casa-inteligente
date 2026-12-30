@@ -12,6 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/carlinhoshk/lista-casa-inteligente/actions/workflows/ci.yml"><img src="https://github.com/carlinhoshk/lista-casa-inteligente/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/carlinhoshk/lista-casa-inteligente/actions/workflows/suporte-projeto.yml"><img src="https://github.com/carlinhoshk/lista-casa-inteligente/actions/workflows/suporte-projeto.yml/badge.svg" alt="Suporte → Project"></a>
   <img src="https://img.shields.io/badge/Meta%20Muse-0082FB?style=for-the-badge&amp;logo=meta&amp;logoColor=white" alt="Meta Muse">
   <img src="https://img.shields.io/badge/MCP-Streamable%20HTTP-0064E0?style=for-the-badge" alt="MCP Streamable HTTP">
   <img src="https://img.shields.io/badge/REST-OpenAPI-6DB33F?style=for-the-badge&amp;logo=spring&amp;logoColor=white" alt="REST OpenAPI">
@@ -227,7 +228,7 @@ chamado vira **issue**, e a issue aparece como **card** num board.
 | **Formulário de chamado** — tipo, gravidade, relato e contexto; issues em branco desativadas | [`chamado-suporte.yml`](.github/ISSUE_TEMPLATE/chamado-suporte.yml) | ✅ funcionando |
 | **Board "Suporte ListaCasa"** (GitHub Projects) — colunas *Novo → Triagem → Em andamento → Resolvido* | Project do repositório | ✅ funcionando |
 | **Labels** — `suporte`, `bug`, `sugestão`, `dúvida`, `origem:muse`, `gravidade:alta/média/baixa` | configuração do repositório | ✅ funcionando |
-| **Sincronização issue → card** — issue com label `suporte` entra em *Novo*; ao fechar vai para *Resolvido* | [`suporte-projeto.yml`](.github/workflows/suporte-projeto.yml) | 🛠️ em ajuste |
+| **Sincronização issue → card** — issue com label `suporte` entra em *Novo*; ao fechar vai para *Resolvido* | [`suporte-projeto.yml`](.github/workflows/suporte-projeto.yml) | ✅ funcionando |
 | **Endpoint `POST /api/casas/{id}/suporte`** — o Muse cria o chamado pelo servidor, com confirmação do morador | — | 📋 planejado |
 
 Decisões que valem citar:
@@ -235,8 +236,11 @@ Decisões que valem citar:
 - **Token com o mínimo de poder.** O `GITHUB_TOKEN` padrão não escreve em Projects de
   usuário; o workflow usa um secret dedicado (`PROJECT_TOKEN`) e falha com mensagem
   clara se ele não existir, em vez de falhar em silêncio.
+- **GraphQL direto pelo ID do Project.** `gh project --owner` falha com
+  `unknown owner type` em token fine-grained; o workflow usa `addProjectV2ItemById` e
+  `updateProjectV2ItemFieldValue`, sem consultar o dono da conta.
 - **Idempotência.** O workflow pode rodar mais de uma vez sobre a mesma issue sem
-  duplicar card; reabrir ou rotular de novo não devolve um card em andamento para *Novo*.
+  duplicar card; rotular de novo não tira um card de *Triagem*/*Em andamento*, e reabrir uma issue *Resolvida* a devolve para *Novo*.
 - **Privacidade no chamado.** O formulário pede para não incluir dados privados
   (como o motivo de uma restrição alimentar), pelo mesmo princípio do resto do sistema.
 - **Sem push do servidor.** Quem acompanha os chamados é o dono, consultando o board.
@@ -259,7 +263,7 @@ Decisões que valem citar:
 | 11 | Página `/setup-muse` + QR Code da família (sem chave embutida) |
 | 12 | README de apresentação (system design + diagramas), Maven Wrapper e CI |
 | 13 | Apresentação focada no Muse da Meta, badges, licença MIT e base open source |
-| 14 | Suporte: board no GitHub Projects, template de chamado, labels e workflow de sincronização (em ajuste) |
+| 14 | Suporte: board no GitHub Projects, template de chamado, labels e workflow de sincronização issue → card |
 
 ## Limites honestos e próximos passos
 
