@@ -1,0 +1,30 @@
+name: Chamado de suporte
+description: Reclamação, bug ou sugestão enviada por um morador (pelo Muse ou à mão)
+labels: ["suporte"]
+body:
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Tipo
+      options: [Bug, Sugestão, Dúvida]
+    validations:
+      required: true
+  - type: dropdown
+    id: gravidade
+    attributes:
+      label: Gravidade
+      options: [Baixa, Média, Alta]
+    validations:
+      required: true
+  - type: textarea
+    id: relato
+    attributes:
+      label: O que aconteceu
+      description: Resumo curto, sem dados privados (nada de motivo de restrição alimentar).
+    validations:
+      required: true
+  - type: input
+    id: contexto
+    attributes:
+      label: Contexto
+      description: Item, rota ou ação envolvida (opcional)
