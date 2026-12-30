@@ -19,8 +19,22 @@
   <img src="https://img.shields.io/badge/Spring%20Boot%203.5-6DB33F?style=for-the-badge&amp;logo=springboot&amp;logoColor=white" alt="Spring Boot 3.5">
   <img src="https://img.shields.io/badge/Spring%20AI%201.1-5A9FF5?style=for-the-badge&amp;logo=spring&amp;logoColor=white" alt="Spring AI 1.1">
   <img src="https://img.shields.io/badge/Docker-Oracle%20Free%20Tier-2496ED?style=for-the-badge&amp;logo=docker&amp;logoColor=white" alt="Docker na Oracle Free Tier">
+  <img src="https://img.shields.io/badge/GitHub%20Actions-CI%20%2B%20Suporte-2088FF?style=for-the-badge&amp;logo=githubactions&amp;logoColor=white" alt="GitHub Actions">
+  <img src="https://img.shields.io/badge/GitHub%20Projects-Suporte-181717?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="GitHub Projects">
+  <img src="https://img.shields.io/badge/Tailscale-Funnel-242424?style=for-the-badge&amp;logo=tailscale&amp;logoColor=white" alt="Tailscale Funnel">
   <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="Licença MIT">
 </p>
+
+## 🧭 O que este projeto demonstra
+
+Um produto real, usado por uma família, que também serve de vitrine de quatro áreas:
+
+| Área | O que está feito aqui | Onde ver |
+|---|---|---|
+| **🤖 IA** | Integração com o **Muse da Meta** (visão + conversa), Spring AI com `ChatClient` opcional, memória compartilhada fora do modelo, confirmação humana antes de gravar | [Por que o Muse é o centro](#-por-que-o-muse-é-o-centro), [docs/integracao-muse](docs/integracao-muse/README.md) |
+| **🔌 MCP** | Servidor MCP (Streamable HTTP) com **15 tools**, autenticação por chave, desafio de verificação do host e paridade com o REST | [Balcão × Sino](#-balcão-rest--sino-mcp), [docs/muse-connector.md](docs/muse-connector.md) |
+| **☁️ Infra** | Monólito em **VM Oracle Free Tier de 952 MiB**, container com limite de memória, volume persistente, HTTPS via Tailscale Funnel sem abrir porta, falha fechada sem chave | [Deploy atual](#deploy-atual-oracle-cloud-free-tier), [DEPLOY.md](DEPLOY.md) |
+| **🎧 Suporte** | Chamados como issues do GitHub, board no **GitHub Projects**, template de formulário, labels de gravidade/origem e automação por Actions | [Suporte e automação](#-suporte-e-automação-github-actions) |
 
 ## ✨ Por que o Muse é o centro
 
@@ -157,6 +171,9 @@ src/main/java/br/com/casalista/lista/
 ├── model/       entidades JPA + enums (CategoriaItem, StatusProduto, ...)
 ├── repository/  Spring Data
 └── dto/ exception/
+.github/
+├── workflows/   ci.yml (testes) · suporte-projeto.yml (issue → card)
+└── ISSUE_TEMPLATE/  chamado-suporte.yml (formulário de suporte)
 docs/
 ├── USUARIO-MUSE.md          guia de 1 prompt para o morador
 ├── integracao-muse/         desenho detalhado Muse × backend
@@ -199,6 +216,31 @@ Ver **[DEPLOY.md](DEPLOY.md)**. Resumo do ambiente real:
 - **Funnel do Tailscale** publica HTTPS sem abrir porta; o app escuta só em `127.0.0.1:8080`;
 - segredos só por variável de ambiente (`.env.example` versionado, `.env` não).
 
+## 🎧 Suporte e automação (GitHub Actions)
+
+O suporte da casa roda dentro do próprio GitHub: o morador reclama para o Muse, o
+chamado vira **issue**, e a issue aparece como **card** num board.
+
+| Peça | Arquivo | Estado |
+|---|---|---|
+| **CI** — roda `./mvnw test` (26 testes, JDK 21 Temurin, cache Maven) em todo push e PR para `main` | [`ci.yml`](.github/workflows/ci.yml) | ✅ funcionando |
+| **Formulário de chamado** — tipo, gravidade, relato e contexto; issues em branco desativadas | [`chamado-suporte.yml`](.github/ISSUE_TEMPLATE/chamado-suporte.yml) | ✅ funcionando |
+| **Board "Suporte ListaCasa"** (GitHub Projects) — colunas *Novo → Triagem → Em andamento → Resolvido* | Project do repositório | ✅ funcionando |
+| **Labels** — `suporte`, `bug`, `sugestão`, `dúvida`, `origem:muse`, `gravidade:alta/média/baixa` | configuração do repositório | ✅ funcionando |
+| **Sincronização issue → card** — issue com label `suporte` entra em *Novo*; ao fechar vai para *Resolvido* | [`suporte-projeto.yml`](.github/workflows/suporte-projeto.yml) | 🛠️ em ajuste |
+| **Endpoint `POST /api/casas/{id}/suporte`** — o Muse cria o chamado pelo servidor, com confirmação do morador | — | 📋 planejado |
+
+Decisões que valem citar:
+
+- **Token com o mínimo de poder.** O `GITHUB_TOKEN` padrão não escreve em Projects de
+  usuário; o workflow usa um secret dedicado (`PROJECT_TOKEN`) e falha com mensagem
+  clara se ele não existir, em vez de falhar em silêncio.
+- **Idempotência.** O workflow pode rodar mais de uma vez sobre a mesma issue sem
+  duplicar card; reabrir ou rotular de novo não devolve um card em andamento para *Novo*.
+- **Privacidade no chamado.** O formulário pede para não incluir dados privados
+  (como o motivo de uma restrição alimentar), pelo mesmo princípio do resto do sistema.
+- **Sem push do servidor.** Quem acompanha os chamados é o dono, consultando o board.
+
 ## Sprints entregues
 
 | Sprint | Entrega |
@@ -216,6 +258,8 @@ Ver **[DEPLOY.md](DEPLOY.md)**. Resumo do ambiente real:
 | 10 | Documentação de integração Muse × backend e guia do usuário (1 prompt) |
 | 11 | Página `/setup-muse` + QR Code da família (sem chave embutida) |
 | 12 | README de apresentação (system design + diagramas), Maven Wrapper e CI |
+| 13 | Apresentação focada no Muse da Meta, badges, licença MIT e base open source |
+| 14 | Suporte: board no GitHub Projects, template de chamado, labels e workflow de sincronização (em ajuste) |
 
 ## Limites honestos e próximos passos
 
